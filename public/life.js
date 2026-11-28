@@ -14,6 +14,52 @@ const gunRows=[
 function fromRows(rows){return rows.flatMap((r,y)=>[...r].flatMap((v,x)=>v==='O'?[[x,y]]:[]));}
 const gun=fromRows(gunRows);
 const knall=[[-1,3],[0,3],[1,3],[-1,2],[1,2],[-1,1],[1,1],[-1,-1],[1,-1],[-1,-2],[1,-2],[-1,-3],[0,-3],[1,-3]];
+
+// V0.3: Simplified, deliberately coarse 150x150 silhouette based on the
+// agreed triangle / central eye / symmetrical side forms. No wood texture.
+// All strokes occupy at least two adjacent cells in both directions.
+function createEmblemPoints(){
+ const SIZE=150, used=new Set();
+ function point(x,y){
+  const xx=Math.round(x),yy=Math.round(y);
+  for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){
+   const px=xx+dx,py=yy+dy;
+   if(px>=0&&px<SIZE&&py>=0&&py<SIZE)used.add(py*SIZE+px);
+  }
+ }
+ function line(x1,y1,x2,y2){
+  const steps=Math.ceil(Math.max(Math.abs(x2-x1),Math.abs(y2-y1))*3);
+  for(let i=0;i<=steps;i++){
+   const t=i/Math.max(1,steps);
+   point(x1+(x2-x1)*t,y1+(y2-y1)*t);
+  }
+ }
+ function path(points){for(let i=1;i<points.length;i++)line(...points[i-1],...points[i]);}
+ function arc(cx,cy,rx,ry,from,to){
+  const steps=Math.ceil(Math.max(rx,ry)*Math.abs(to-from)*3);
+  for(let i=0;i<=steps;i++){
+   const a=from+(to-from)*i/steps;
+   point(cx+rx*Math.cos(a),cy+ry*Math.sin(a));
+  }
+ }
+ // An isosceles apex-up triangle, from near the top to near the bottom.
+ path([[74,1],[5,146],[143,146],[74,1]]);
+ // The large central eye: enclosing eyelids, circular iris and dark pupil.
+ arc(74,74,31,14,Math.PI,2*Math.PI);
+ arc(74,74,31,14,0,Math.PI);
+ arc(74,74,11,11,0,2*Math.PI);
+ arc(74,74,4,4,0,2*Math.PI);
+ // Broad mirrored lateral ornamental strokes; intentionally no fine hatching.
+ path([[32,91],[43,101],[56,106],[66,111]]);
+ path([[116,91],[105,101],[92,106],[82,111]]);
+ path([[28,108],[42,120],[60,128]]);
+ path([[120,108],[106,120],[88,128]]);
+ // Two restrained broad contours underneath the eye.
+ path([[56,91],[64,98],[74,101],[84,98],[92,91]]);
+ return [...used].sort((a,b)=>a-b).map(i=>[i%SIZE,Math.floor(i/SIZE)]);
+}
+const emblem=createEmblemPoints();
+
 const patterns={
   cell:{label:'Einzelzelle',points:[[0,0]]},
   block:{label:'Block',points:[[0,0],[1,0],[0,1],[1,1]]},
@@ -22,7 +68,8 @@ const patterns={
   beacon:{label:'Beacon',points:[[0,0],[1,0],[0,1],[1,1],[2,2],[3,2],[2,3],[3,3]]},
   glider:{label:'Gleiter',points:[[1,0],[2,1],[0,2],[1,2],[2,2]]},
   knall:{label:'Knall · AyG',points:knall},
-  gun:{label:'Gosper-Gleiterkanone',points:gun}
+  gun:{label:'Gosper-Gleiterkanone',points:gun},
+  emblem:{label:'Freies Muster',points:emblem}
 };
 const levels={
  rules:{label:'1 · Conway Rules',size:7,points:[],speed:2,birth:3,surviveMin:2,surviveMax:3,aging:false,note:'Beginne mit einzelnen Zellen. Baue Block, Bienenstock, Blinker und Beacon direkt im Raster.'},
@@ -30,6 +77,7 @@ const levels={
  gun:{label:'3 · Gleiterkanone',size:100,pattern:'gun',offset:[7,9],speed:10,birth:3,surviveMin:2,surviveMax:3,aging:false,note:'Gosper-Gleiterkanone: Alle 30 Generationen entsteht ein neuer Gleiter, der diagonal nach rechts unten fliegt.'},
  random:{label:'4 · Zufallswelt',size:100,speed:8,birth:3,surviveMin:2,surviveMax:3,aging:true,note:'100 × 100 unter Conways B3/S23, mit Zellalter. Starte eine Zufallswelt und beobachte, was verschwindet und was bleibt.'},
  final:{label:'5 · Das letzte Experiment',size:100,pattern:'cell',offset:[50,50],speed:5,birth:1,surviveMin:2,surviveMax:3,aging:true,note:'Nur eine Zelle. Die Geburtsregel ist geheim auf B1 geändert, die Überlebensregel bleibt S23. Beginne bei 5 Generationen/s, dann die philosophische Schlussfrage.'},
+ emblem:{label:'6 · Freies Muster',size:150,pattern:'emblem',offset:[0,0],speed:4,birth:3,surviveMin:2,surviveMax:3,aging:false,note:'Das persönliche Symbol: gleichschenkliges Dreieck, zentrales Auge und grobe seitliche Konturen. Als 2-Zellen-Silhouette vorbereitet. Zunächst pausiert zeigen.'},
  block:{label:'Block (V0.1)',size:8,pattern:'block',offset:[3,3],speed:4,birth:3,surviveMin:2,surviveMax:3,aging:false,hidden:true},
  blinker:{label:'Blinker (V0.1)',size:9,pattern:'blinker',offset:[3,4],speed:4,birth:3,surviveMin:2,surviveMax:3,aging:false,hidden:true},
  empty:{label:'Leer (V0.1)',size:20,points:[],speed:4,birth:3,surviveMin:2,surviveMax:3,aging:false,hidden:true}
