@@ -35,6 +35,7 @@ Der eingebundene QR-Code zeigt bewusst auf die **Produktiv-URL auf Render** und 
 | 3 | Gleiterkanone | 100×100 | Gosper-Gleiterkanone links oben, schießt nach rechts unten | B3/S23 | 10 | Nein |
 | 4 | Zufallswelt | 100×100 | Reproduzierbarer Zufallsseed; neue Welt per Würfel-Button | B3/S23 | 8 | Ja |
 | 5 | Das letzte Experiment | 100×100 | Eine einzelne Zelle in der Mitte | **B1/S23** | **5 (3–7)** | Ja |
+| 6 | Freies Muster | 150×150 | Dreizeiliger Schriftzug „Zum aufrichtigen Herzen“, 2.166 Zellen | B3/S23 | 4 | Nein |
 
 Die Altersfarbe verläuft von Weiß über Gold bis Rot auf dunklem Hintergrund. Auf hellem Hintergrund ist die Startfarbe für die Ablesbarkeit dunkel. Das Alter (0–255) zählt aufeinanderfolgende lebendige Generationen; die Farben ändern nicht die Überlebensregeln.
 
@@ -77,4 +78,4 @@ Tests decken die alten V0.1-Funktionen, die fünf ursprünglichen Level sowie da
 
 Level 1–5, Regeln, Zuschauer-Synchronisation, schneller Hell-/Dunkelmodus, Generationenzähler und fester Zuschauerlink `/live` bleiben unverändert.
 
-Die kanonische Offline-Sicherung ist **`Conway-Offline-V3.1.html`**. Die ältere `Conway-Offline-V0.3.html` bleibt aus Kompatibilitätsgründen im Repository, trägt aber nicht mehr die offizielle Versionsbezeichnung. Ältere V0.1-/V0.2-Sicherungen bleiben erhalten.
+Die kanonische Offline-Sicherung ist **`Conway-Offline-V3.1.html`**. Die ältere `Conway-Offline-V0.3.html` bleibt aus Kompatibilitätsgründen als ältere Dateibenennung mit demselben Schriftzug im Repository, trägt aber nicht mehr die offizielle Versionsbezeichnung. Ältere V0.1-/V0.2-Sicherungen bleiben erhalten.
