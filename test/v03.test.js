@@ -14,10 +14,12 @@ test('V0.3 adds level 6 without changing the first five',()=>{
   a.ok(s.population>1000);
 });
 
-test('Level 6 includes top-to-bottom triangle, central eye and side contours',()=>{
+test('Level 6 contains the three-line calligraphic lettering instead of the eye',()=>{
  const s=seed('emblem'),has=(x,y)=>s.cells[y*150+x]===1;
- a.ok(has(74,1)); a.ok(has(5,146)); a.ok(has(143,146)); a.ok(has(74,147));
- a.ok(has(43,74)); a.ok(has(105,74)); a.ok(has(32,91)); a.ok(has(116,91));
+ a.equal(s.population,3614);
+ a.equal(has(74,1),false); a.equal(has(5,146),false); a.equal(has(143,146),false);
+ a.ok(has(74,75)); a.ok(has(20,70)); a.ok(has(60,60));
+ a.match(levels.emblem.note,/Zum aufrichtigen Herzen/);
 });
 
 test('Level 6 resets paused and follows original Conway rules',()=>{
