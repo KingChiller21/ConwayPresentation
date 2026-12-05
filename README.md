@@ -1,6 +1,6 @@
 # Conway Presentation · Version 3.2 (Vortrag am 09.12.2026)
 
-Unabhängige Node.js-Anwendung für einen synchronisierten Live-Vortrag über Emergenz und Conway's Game of Life. **Ohne Datenbank und ohne externe Node-Pakete.** **Entwicklungsstand: V3.2 auf `feature/v3.2-vortrag`; Veröffentlichung auf `main` nach Prüfung.** Die vom Nutzer getestete Online-Präsentation nutzt sechs Level. Die historische V3.0 mit Auge in Level 6 liegt gesichert im Branch [`archive/v3.0-auge`](https://github.com/KingChiller21/ConwayPresentation/tree/archive/v3.0-auge).
+Unabhängige Node.js-Anwendung für einen synchronisierten Live-Vortrag über Emergenz und Conway's Game of Life. **Ohne Datenbank und ohne externe Node-Pakete.** **Offizieller Stand: V3.2 auf `main`.** Die Vorversion V3.1 bleibt im Branch `archive/v3.1-schriftzug` erhalten. Die vom Nutzer getestete Online-Präsentation nutzt sechs Level. Die historische V3.0 mit Auge in Level 6 liegt gesichert im Branch [`archive/v3.0-auge`](https://github.com/KingChiller21/ConwayPresentation/tree/archive/v3.0-auge).
 
 ## Lokal starten
 
@@ -59,7 +59,7 @@ Die Altersfarbe verläuft von Weiß über Gold bis Rot auf dunklem Hintergrund. 
 
 ## Deployment auf Render
 
-Wie bei V0.1: Node-Webservice, Build `npm install --ignore-scripts`, Start `npm start`, Health Check `/health`. Der produktive Dienst verwendet den `main`-Branch; V3.2 wird nach erfolgreicher Prüfung dorthin übernommen. Änderungen am Quellcode deshalb weiterhin zuerst in separaten Entwicklungsbranches testen.
+Wie bei V0.1: Node-Webservice, Build `npm install --ignore-scripts`, Start `npm start`, Health Check `/health`. Der produktive Dienst verwendet den `main`-Branch; V3.2 ist dafür vorgesehen. Weitere Änderungen werden zunächst auf separaten Entwicklungsbranches getestet. Änderungen am Quellcode deshalb weiterhin zuerst in separaten Entwicklungsbranches testen.
 
 ## Tests
 
