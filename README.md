@@ -79,4 +79,4 @@ Tests decken die alten V0.1-Funktionen, die fünf ursprünglichen Level sowie da
 
 Die Zellregeln, Zuschauer-Synchronisation, schneller Hell-/Dunkelmodus, Generationenzähler und fester Zuschauerlink `/live` bleiben unverändert.
 
-Die kanonische Offline-Sicherung ist **`Conway-Offline-V3.2.html`**. Die älteren `Conway-Offline-V3.1.html` und `Conway-Offline-V0.3.html` bleibt aus Kompatibilitätsgründen im Repository, trägt aber nicht mehr die offizielle Versionsbezeichnung. Ältere V0.1-/V0.2-Sicherungen bleiben erhalten.
+Die kanonische Offline-Sicherung ist **`Conway-Offline-V3.2.html`**. Die älteren Dateien `Conway-Offline-V3.1.html` und `Conway-Offline-V0.3.html` bleiben aus Kompatibilitätsgründen im Repository, trägt aber nicht mehr die offizielle Versionsbezeichnung. Ältere V0.1-/V0.2-Sicherungen bleiben erhalten.
