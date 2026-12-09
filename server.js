@@ -19,6 +19,9 @@ function createServer(){
  const event=(res,data)=>{if(res.destroyed)return false;if(res.writableLength>512000){res.destroy();return false;}res.write('data: '+JSON.stringify(data)+'\n\n');return true;};
  const compact=s=>({waiting:false,size:s.size,name:s.name,generation:s.generation,population:s.population,running:s.running,speed:s.speed,aging:s.aging,packed:Buffer.from(s.ages).toString('base64')});
  function notifyWaiting(){for(const res of liveClients)if(!event(res,{waiting:true}))liveClients.delete(res);}
+ // Separate SSE event: updates the moderator without retransmitting the entire grid.
+ function notifyAudience(){const s=sessions.get(activeId);if(!s)return;const message='event: audience\ndata: '+JSON.stringify({count:liveClients.size})+'\n\n';for(const res of s.clients)if(!res.destroyed){if(res.writableLength>512000)res.destroy();else res.write(message);}}
+
  function broadcast(s){const full=JSON.stringify(s.state);for(const res of s.clients){if(res.destroyed||res.writableLength>512000){res.destroy();s.clients.delete(res);}else res.write('data: '+full+'\n\n');}if(activeId===s.id){const packet=compact(s.state);for(const res of liveClients)if(!event(res,packet))liveClients.delete(res);}}
  function stopClock(s){clearInterval(s.clock);s.clock=null;}
  function clock(s){stopClock(s);if(s.state.running)s.clock=setInterval(()=>{s.state=next(s.state);broadcast(s);},1000/s.state.speed);}
@@ -35,7 +38,7 @@ function createServer(){
   if(req.method==='GET'&&p==='/api/live/events'){
    if(liveClients.size>=32){send(res,503,{error:'Zuschauerraum voll'});return;}
    res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-cache, no-transform','connection':'keep-alive','x-accel-buffering':'no'});
-   liveClients.add(res);const s=sessions.get(activeId);if(s){s.last=Date.now();event(res,compact(s.state));}else event(res,{waiting:true});res.on('close',()=>liveClients.delete(res));return;
+   liveClients.add(res);const s=sessions.get(activeId);if(s){s.last=Date.now();event(res,compact(s.state));}else event(res,{waiting:true});notifyAudience();res.on('close',()=>{liveClients.delete(res);notifyAudience();});return;
   }
   if(req.method==='POST'&&p==='/api/live/start'){
    try{
@@ -59,7 +62,7 @@ function createServer(){
   if(req.method==='GET'&&m[2]==='events'){
    if(s.clients.size>=24){send(res,503,{error:'Sitzung voll'});return;}
    res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-cache, no-transform','connection':'keep-alive','x-accel-buffering':'no'});
-   s.clients.add(res);event(res,s.state);res.on('close',()=>s.clients.delete(res));return;
+   s.clients.add(res);event(res,s.state);if(s.id===activeId)res.write('event: audience\ndata: '+JSON.stringify({count:liveClients.size})+'\n\n');res.on('close',()=>s.clients.delete(res));return;
   }
   if(req.method==='POST'&&m[2]==='command'){
    if(req.headers.authorization!=='Bearer '+s.token){send(res,403,{error:'Nur der Moderator darf steuern'});return;}
@@ -75,5 +78,5 @@ function createServer(){
  server.on('close',()=>{clearInterval(maintenance);for(const s of sessions.values())remove(s);for(const r of liveClients)r.end();liveClients.clear();});
  return server;
 }
-if(require.main===module)createServer().listen(process.env.PORT||8080,'0.0.0.0',()=>console.log('Conway Presentation V0.2 bereit'));
+if(require.main===module)createServer().listen(process.env.PORT||8080,'0.0.0.0',()=>console.log('Conway Presentation V3.3 bereit'));
 module.exports={createServer};

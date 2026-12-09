@@ -69,3 +69,48 @@ test('viewer UI keeps generation and raster visible without rules, including mob
  assert.match(css,/\.workspace\.viewer #ruleHint\{display:none!important\}/);
  assert.doesNotMatch(css,/\.metric-size\{display:none\}/);
 });
+
+// V3.3: Moderator receives a separate audience event (not part of public grid data).
+test('moderator receives audience join and disconnect counts without a grid change',async()=>{
+ const server=createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const base='http://127.0.0.1:'+server.address().port;
+ const abort=new AbortController();
+ const buffers=new Map();
+ async function take(reader,predicate){
+  let buffer=buffers.get(reader)||'';
+  while(true){
+   const end=buffer.indexOf('\n\n');
+   if(end>=0){
+    const chunk=buffer.slice(0,end);buffer=buffer.slice(end+2);
+    buffers.set(reader,buffer);
+    if(predicate(chunk))return chunk;
+    continue;
+   }
+   const part=await reader.read();
+   if(part.done)throw Error('SSE closed');
+   buffer+=new TextDecoder().decode(part.value);
+  }
+ }
+ async function count(reader){
+  const chunk=await take(reader,part=>part.startsWith('event: audience\n'));
+  return JSON.parse(chunk.slice(chunk.indexOf('data: ')+6)).count;
+ }
+ let pr,vr;
+ try{
+  const started=await(await fetch(base+'/api/live/start',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).json();
+  const presenter=await fetch(base+'/api/sessions/'+started.id+'/events',{signal:abort.signal});
+  pr=presenter.body.getReader();
+  assert.equal(await count(pr),0);
+  const viewer=await fetch(base+'/api/live/events',{signal:abort.signal});
+  vr=viewer.body.getReader();
+  assert.equal(await count(pr),1);
+  const viewerInitial=await take(vr,chunk=>chunk.startsWith('data: '));
+  assert.ok(!viewerInitial.includes('count'),'viewer stream must not expose audience count');
+  await vr.cancel();
+  assert.equal(await count(pr),0);
+ }finally{
+  abort.abort();
+  server.closeAllConnections();
+  await new Promise(resolve=>server.close(resolve));
+ }
+});

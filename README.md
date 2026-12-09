@@ -1,6 +1,6 @@
-# Conway Presentation · Version 3.2 (Vortrag am 09.12.2026)
+# Conway Presentation · Version 3.3 (Vortrag am 09.12.2026)
 
-Unabhängige Node.js-Anwendung für einen synchronisierten Live-Vortrag über Emergenz und Conway's Game of Life. **Ohne Datenbank und ohne externe Node-Pakete.** **Offizieller Stand: V3.2 auf `main`.** Die Vorversion V3.1 bleibt im Branch `archive/v3.1-schriftzug` erhalten. Die vom Nutzer getestete Online-Präsentation nutzt sechs Level. Die historische V3.0 mit Auge in Level 6 liegt gesichert im Branch [`archive/v3.0-auge`](https://github.com/KingChiller21/ConwayPresentation/tree/archive/v3.0-auge).
+Unabhängige Node.js-Anwendung für einen synchronisierten Live-Vortrag über Emergenz und Conway's Game of Life. **Ohne Datenbank und ohne externe Node-Pakete.** **Offizieller Stand: V3.3 auf `main`.** Die Vorversion V3.1 bleibt im Branch `archive/v3.1-schriftzug` erhalten. Die vom Nutzer getestete Online-Präsentation nutzt sechs Level. Die historische V3.0 mit Auge in Level 6 liegt gesichert im Branch [`archive/v3.0-auge`](https://github.com/KingChiller21/ConwayPresentation/tree/archive/v3.0-auge).
 
 ## Lokal starten
 
@@ -75,8 +75,13 @@ Tests decken die alten V0.1-Funktionen, die fünf ursprünglichen Level sowie da
 |---|---|---|
 | **V3.0** | Level 6 als geometrisches Auge im Dreieck (150×150). | Historische Fassung, archiviert unter `archive/v3.0-auge` (Commit `6268289`). |
 | **V3.1** | Level 6 als dreizeiliger Schriftzug **„Zum aufrichtigen Herzen“**, anschließend ausgedünnt auf **2.166 lebende Zellen**; ursprüngliche Fassung enthielt 3.614 Zellen. | Archiviert unter `archive/v3.1-schriftzug`. |
-| **V3.2** | Leeres Level 2 (1 Gen./s), Level 3 mit 11 und Level 4 mit 13 Gen./s, Schriftzug als Level 5 und B1/S23-Einzelzelle als Level 6. | **Aktuelle Vortragsfassung**. |
+| **V3.2** | Leeres Level 2 (1 Gen./s), Level 3 mit 11 und Level 4 mit 13 Gen./s, Schriftzug als Level 5 und B1/S23-Einzelzelle als Level 6. | Archiviert unter `archive/v3.2-vortrag`. |
+| **V3.3** | Live-Zuschauerzähler ausschließlich in der Moderatoroberfläche; aktualisiert bei Verbindung und Trennung über ein separates SSE-Ereignis. | **Aktuelle Vortragsfassung**. |
 
 Die Zellregeln, Zuschauer-Synchronisation, schneller Hell-/Dunkelmodus, Generationenzähler und fester Zuschauerlink `/live` bleiben unverändert.
 
-Die kanonische Offline-Sicherung ist **`Conway-Offline-V3.2.html`**. Die älteren Dateien `Conway-Offline-V3.1.html` und `Conway-Offline-V0.3.html` bleiben aus Kompatibilitätsgründen im Repository, trägt aber nicht mehr die offizielle Versionsbezeichnung. Ältere V0.1-/V0.2-Sicherungen bleiben erhalten.
+Die Offline-Sicherung **`Conway-Offline-V3.2.html`** bleibt für alle Simulationslevel unverändert nutzbar; der Live-Zuschauerzähler benötigt den Online-Server. Die älteren Dateien `Conway-Offline-V3.1.html` und `Conway-Offline-V0.3.html` bleiben aus Kompatibilitätsgründen im Repository. Ältere V0.1-/V0.2-Sicherungen bleiben erhalten.
+
+## V3.3 – Live-Zuschauerzähler
+
+Im Moderator-Kopfbereich erscheint **ZUSCHAUER AKTUELL**. Gezählt werden gleichzeitig verbundene `/live`-Streams (Browser-Tabs, nicht eindeutige Menschen). Bei Verbindungsaufbau und Verbindungsende aktualisiert der Server die Zahl über ein schlankes, gesondertes `audience`-SSE-Ereignis. Zuschauer erhalten die Anzeige nicht. Wenn keine Serversitzung besteht oder im Offline-Modus, wird kein Zähler eingeblendet. Das bestehende 32-Zuschauer-Limit, der QR-Code und die Simulation bleiben unverändert.
