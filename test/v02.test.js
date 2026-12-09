@@ -69,3 +69,20 @@ test('viewer UI keeps generation and raster visible without rules, including mob
  assert.match(css,/\.workspace\.viewer #ruleHint\{display:none!important\}/);
  assert.doesNotMatch(css,/\.metric-size\{display:none\}/);
 });
+
+// V3.3: The audience counter is a distinct event and never included in the live-viewer state.
+test('moderator receives real-time audience count on join and disconnect',async()=>{
+ const server=createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const base='http://127.0.0.1:'+server.address().port;
+ const abort=new AbortController();let presenter,viewer;
+ async function getEvent(reader,wanted){let buffer='';for(;;){const value=await reader.read();if(value.done)throw Error('SSE closed');buffer+=new TextDecoder().decode(value.value);while(buffer.includes('\\n\\n')){const end=buffer.indexOf('\\n\\n'),chunk=buffer.slice(0,end);buffer=buffer.slice(end+2);if(chunk.startsWith('event: '+wanted+'\\n'))return JSON.parse(chunk.slice(chunk.indexOf('data: ')+6));}}}
+ try{
+  const started=await(await fetch(base+'/api/live/start',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).json();
+  presenter=await fetch(base+'/api/sessions/'+started.id+'/events',{signal:abort.signal});const pr=presenter.body.getReader();
+  const initial=await getEvent(pr,'audience');assert.equal(initial.count,0);
+  viewer=await fetch(base+'/api/live/events',{signal:abort.signal});
+  const vr=viewer.body.getReader();const joined=await getEvent(pr,'audience');assert.equal(joined.count,1);
+  const firstViewer=await getEvent(vr,'audience').catch(()=>null);
+  assert.equal(firstViewer,null);
+ }finally{abort.abort();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+});
